@@ -292,3 +292,51 @@
   /* Leistung auf Unterseiten vorbelegen ist serverseitig gelöst; Jahr aktuell halten */
   $$('[data-year]').forEach(function (y) { y.textContent = new Date().getFullYear(); });
 })();
+
+/* ---------- Showcase: Lichter an, Spotlight, Parallax, kurze Tour ---------- */
+(function () {
+  var sc = document.querySelector('[data-showcase]'); if (!sc) return;
+  var stage = sc.querySelector('[data-sc-stage]'), lis = [].slice.call(sc.querySelectorAll('.sc-li'));
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var touring = true, tourTimer = null;
+  var img = sc.querySelector('.sc-img');
+  function lightsOn() { sc.classList.add('is-on'); if (!reduce) setTimeout(tour, 2600); }
+  if (img.complete) requestAnimationFrame(lightsOn); else img.addEventListener('load', lightsOn); img.addEventListener('error', lightsOn);
+
+  function activate(li) {
+    lis.forEach(function (x) { x.classList.toggle('is-active', x === li); });
+    stage.classList.toggle('has-active', !!li);
+    if (li) { stage.style.setProperty('--sx', li.style.getPropertyValue('--x')); stage.style.setProperty('--sy', li.style.getPropertyValue('--y')); }
+  }
+  function stopTour() { touring = false; clearTimeout(tourTimer); }
+  function tour() {
+    var i = 0;
+    (function step() {
+      if (!touring) return;
+      if (i >= lis.length) { activate(null); touring = false; return; }
+      activate(lis[i++]); tourTimer = setTimeout(step, 1300);
+    })();
+  }
+  lis.forEach(function (li) {
+    var a = li.querySelector('.sc-spot');
+    a.addEventListener('mouseenter', function () { stopTour(); activate(li); });
+    a.addEventListener('focus', function () { stopTour(); activate(li); });
+    a.addEventListener('mouseleave', function () { activate(null); });
+    a.addEventListener('blur', function () { activate(null); });
+    // Touch: erstes Tippen zeigt die Werbung, zweites öffnet die Leistung
+    a.addEventListener('click', function (e) {
+      if (matchMedia('(hover: none)').matches && !li.classList.contains('is-active')) { e.preventDefault(); stopTour(); activate(li); }
+    });
+  });
+  if (!reduce) {
+    stage.addEventListener('mousemove', function (e) {
+      var r = stage.getBoundingClientRect();
+      stage.style.setProperty('--px', ((e.clientX - r.left) / r.width - .5).toFixed(3));
+      stage.style.setProperty('--py', ((e.clientY - r.top) / r.height - .5).toFixed(3));
+    });
+    stage.addEventListener('mouseleave', function () { stage.style.setProperty('--px', 0); stage.style.setProperty('--py', 0); });
+  }
+  stage.addEventListener('touchstart', stopTour, { passive: true });
+  // Handy: Bild zentriert starten (Fassade im Blick)
+  if (stage.scrollWidth > stage.clientWidth) stage.scrollLeft = (stage.scrollWidth - stage.clientWidth) * .42;
+})();
