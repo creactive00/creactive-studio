@@ -747,3 +747,90 @@ body.cookie-visible { padding-bottom: var(--cookie-h, 0px); }
 /* Hero: die Zeile "3D Signage · Graphic Design · Print" so gross wie die Ueberschrift */
 .hero-dark .hero-eyebrow { font-size: max(.7rem, calc(clamp(2.5rem, 1.2rem + 6.2vw, 6.6rem) * .1478)); font-weight: 800; letter-spacing: .08em; line-height: 1.05; margin-bottom: .7em; white-space: nowrap; color: var(--accent); background: none; text-shadow: none; padding: 0; border: 0; }
 @media (max-width: 520px) { .hero-dark .hero-eyebrow { font-size: max(.66rem, 2.17vw); letter-spacing: .06em; white-space: normal; } }
+
+/* =========================================================
+   SHOWCASE – interaktives Startbild (Studio bei Nacht)
+   ========================================================= */
+.showcase { position: relative; background: #05060c; padding-top: var(--header-h); overflow: hidden; }
+.sc-stage { position: relative; overflow: hidden; --px: 0; --py: 0; }
+.sc-frame { position: relative; width: 100%; aspect-ratio: 1882 / 836; }
+.sc-move { position: absolute; inset: 0; transform: scale(1.05) translate(calc(var(--px) * -1.4%), calc(var(--py) * -1.2%)); transition: transform .9s var(--ease); will-change: transform; }
+.sc-img { width: 100%; height: 100%; object-fit: cover; filter: brightness(.28) saturate(.5); transition: filter 1.4s var(--ease); }
+.showcase.is-on .sc-img { filter: brightness(1) saturate(1.05); animation: scPower 1.6s .2s both; }
+@keyframes scPower { 0% { filter: brightness(.28) saturate(.5); } 12% { filter: brightness(.95); } 16% { filter: brightness(.4); } 22% { filter: brightness(1.05); } 27% { filter: brightness(.6); } 100% { filter: brightness(1) saturate(1.05); } }
+/* Spotlight: alles ausser der aktiven Werbung wird abgedunkelt */
+.sc-shade { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .45s var(--ease);
+  background: radial-gradient(circle at var(--sx, 50%) var(--sy, 50%), rgba(5, 6, 12, 0) 0, rgba(5, 6, 12, 0) 9%, rgba(5, 6, 12, .62) 24%); }
+.sc-stage.has-active .sc-shade { opacity: 1; }
+.sc-stage.has-active .sc-img { filter: brightness(1.08) saturate(1.1); }
+.sc-spots { position: absolute; inset: 0; }
+.sc-li { position: absolute; left: var(--x); top: var(--y); width: 0; height: 0; }
+.sc-spot { position: absolute; left: 0; top: 0; display: block; width: 56px; height: 56px; margin: -28px 0 0 -28px; border-radius: 50%; text-decoration: none; color: var(--text); }
+.sc-dot { position: absolute; inset: 18px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 0 rgba(247, 188, 10, .6), 0 0 18px rgba(247, 188, 10, .9);
+  opacity: 0; transform: scale(.4); transition: transform .35s var(--ease), opacity .35s; }
+.sc-dot::after { content: ""; position: absolute; inset: -9px; border-radius: 50%; border: 2px solid rgba(247, 188, 10, .7); animation: scRing 2.2s calc(var(--i) * .25s) infinite; }
+@keyframes scRing { 0% { transform: scale(.6); opacity: 1; } 80%, 100% { transform: scale(1.9); opacity: 0; } }
+.showcase.is-on .sc-dot { opacity: 1; transform: scale(1); transition-delay: calc(1.4s + var(--i) * .12s); }
+.sc-label {
+  position: absolute; left: 50%; bottom: calc(100% + 4px); transform: translate(-50%, 8px); white-space: nowrap; pointer-events: none;
+  display: grid; gap: 2px; padding: 10px 14px; border-radius: 12px; background: rgba(11, 11, 12, .92); border: 1px solid rgba(247, 188, 10, .6);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .5), 0 0 24px rgba(247, 188, 10, .25); opacity: 0; transition: opacity .25s, transform .3s var(--ease);
+}
+.sc-label strong { font-family: var(--ff-head); font-size: 1rem; letter-spacing: -.01em; }
+.sc-label small { display: inline-flex; align-items: center; gap: .35em; color: var(--accent); font-weight: 600; font-size: .8rem; }
+.sc-label .ic { width: 1em; height: 1em; }
+.sc-li.is-active .sc-label, .sc-spot:focus-visible .sc-label { opacity: 1; transform: translate(-50%, 0); }
+.sc-li.is-active .sc-dot { transform: scale(1.35); box-shadow: 0 0 0 6px rgba(247, 188, 10, .25), 0 0 30px var(--accent); }
+.sc-li.is-active { z-index: 2; }
+/* Text unten über dem Asphalt */
+.sc-text { position: absolute; left: 0; right: 0; bottom: 0; padding: 120px 0 clamp(20px, 3vw, 40px); pointer-events: none;
+  background: linear-gradient(0deg, rgba(5, 6, 12, .96) 0%, rgba(5, 6, 12, .82) 45%, rgba(5, 6, 12, 0) 100%); }
+.sc-inner { display: flex; align-items: flex-end; justify-content: space-between; gap: 2rem; }
+.sc-copy, .sc-side { pointer-events: auto; }
+.sc-copy { max-width: 60%; }
+.sc-copy .eyebrow { margin-bottom: .6rem; }
+.sc-h1 { font-size: clamp(2rem, 1rem + 3.2vw, 4rem); line-height: 1.02; max-width: 16ch; }
+.sc-h1 .accent { color: #0B0B0C; text-shadow: none; padding: 0 .12em; margin: 0 -.04em;
+  background: linear-gradient(transparent 10%, var(--accent) 10%, var(--accent) 94%, transparent 94%); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.sc-side { max-width: 420px; display: grid; gap: .9rem; justify-items: start; }
+.sc-side .hero-sub { margin: 0; font-size: 1rem; color: #D9D6DE; }
+.sc-side .hero-ctas { margin: 0; }
+.sc-hint { margin: 0; display: inline-flex; align-items: center; gap: .5em; font-size: .82rem; color: var(--muted); }
+.sc-hint::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 10px var(--accent); }
+.sc-hint-touch { display: none; }
+@media (hover: none) { .sc-hint-mouse { display: none; } .sc-hint-touch { display: inline; } }
+@media (max-width: 1100px) { .sc-side .hero-sub { display: none; } }
+/* Tablet / Handy: Bild seitlich wischbar, Text darunter */
+@media (max-width: 900px) {
+  .sc-stage { overflow-x: auto; overflow-y: hidden; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .sc-stage::-webkit-scrollbar { display: none; }
+  .sc-frame { width: auto; height: min(62vh, 520px); }
+  .sc-move { transform: none; }
+  .sc-text { position: relative; padding: 24px 0 36px; background: var(--bg); }
+  .sc-inner { flex-direction: column; align-items: stretch; gap: 1.2rem; }
+  .sc-copy { max-width: none; }
+  .sc-side { max-width: none; }
+  .sc-side .hero-sub { display: block; }
+  .sc-side .hero-ctas .btn { flex: 1 1 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sc-move { transform: none !important; }
+  .sc-img, .showcase.is-on .sc-img { animation: none; filter: none; }
+  .sc-dot { opacity: 1; transform: none; }
+}
+.sc-dot { inset: 21px; }
+.sc-left .sc-label { left: auto; right: -10px; transform: translate(0, 8px); }
+.sc-left.is-active .sc-label, .sc-left .sc-spot:focus-visible .sc-label { transform: translate(0, 0); }
+/* Showcase: Text tiefer, Bildende weich in den Hintergrund auslaufen lassen */
+.showcase { background: var(--bg); }
+.sc-frame::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 42%; pointer-events: none; z-index: 1;
+  background: linear-gradient(180deg, rgba(11, 11, 12, 0) 0%, rgba(11, 11, 12, .55) 45%, var(--bg) 100%); }
+.sc-spots { z-index: 2; }
+@media (min-width: 901px) {
+  .sc-text { position: relative; margin-top: clamp(-150px, -9vw, -90px); padding: 0 0 clamp(40px, 5vw, 72px); background: none; z-index: 3; }
+}
+@media (max-width: 900px) {
+  .sc-frame::after { height: 30%; }
+  .sc-text { margin-top: -40px; background: none; z-index: 3; }
+}
+/* Header: nur der Schriftzug „creactive“ */
